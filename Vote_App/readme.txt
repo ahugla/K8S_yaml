@@ -59,6 +59,45 @@ FRONT-END
 
 
 
+Couleur du background dans "/app/static/default.css"
+    gris:       F8F8F8
+    vert :      6DD588
+    rouge vif : FF0000
+
+
+
+
+Avoid caching issue ??? :
+
+dans "/etc/nginx/conf.d/nginx.conf":
+
+server {
+    listen 80;
+
+    location / {
+        try_files $uri @app;
+    }
+
+    location @app {
+        include uwsgi_params;
+        uwsgi_pass unix:///tmp/uwsgi.sock;
+
+        # Force browser to reload HTML/dynamic responses every time
+        add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always;
+        add_header Pragma "no-cache" always;
+        add_header Expires "0" always;
+        expires off;
+        etag off;
+    }
+
+    location /static {
+        alias /app/static;
+    }
+}
+
+
+
+
 
 BACK-END
 --------

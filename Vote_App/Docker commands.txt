@@ -1,0 +1,59 @@
+
+1/ deployer Redis
+-----------------
+docker run -d -p 6379:6379  -e "ALLOW_EMPTY_PASSWORD=yes" alexfr75/vote-app-backend:v1.0
+
+
+2/ GET IP ADDRESS du Host
+-------------------------
+ip a =>  x.x.x.x
+
+
+
+3/ Deployer le front avec l'IP du host
+--------------------------------------
+docker run -d -p 80:80  -e "REDIS=x.x.x.x"  alexfr75/vote-app-frontend:v1.0   (grey)
+docker run -d -p 80:80  -e "REDIS=x.x.x.x"  alexfr75/vote-app-frontend:v2.0   (green)
+
+Remarque : 127.0.0.1 ne fontionne pas
+
+
+
+Couleur
+--------
+Couleur du background dans "/app/static/default.css"
+    gris:       F8F8F8
+    vert :      6DD588
+    rouge vif : FF0000
+
+
+
+
+Avoid caching issue ??? :
+--------------------
+/etc/nginx/conf.d/nginx.conf
+
+
+server {
+    listen 80;
+
+    location / {
+        try_files $uri @app;
+    }
+
+    location @app {
+        include uwsgi_params;
+        uwsgi_pass unix:///tmp/uwsgi.sock;
+
+        # Force browser to reload HTML/dynamic responses every time
+        add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always;
+        add_header Pragma "no-cache" always;
+        add_header Expires "0" always;
+        expires off;
+        etag off;
+    }
+
+    location /static {
+        alias /app/static;
+    }
+}
