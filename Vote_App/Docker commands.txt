@@ -29,8 +29,10 @@ Couleur du background dans "/app/static/default.css"
 
 
 
-Avoid caching issue ??? :
+Avoid caching issue 
 --------------------
+ATTENTION: le fichier de conf nginx.conf est créé a la volée dans "/entrypoint.sh"
+
 /etc/nginx/conf.d/nginx.conf
 
 

@@ -1,9 +1,11 @@
 
-v1.0 : fond gris 
-v1.1 : fond gris avec /basic_status activé (pour telegraf monitoring)
-v2.0 : fond vert
-v2.1 : fond vert avec /basic_status activé (pour telegraf monitoring)
+v1.0 :  fond gris 
+v1.1 :  fond gris avec /basic_status activé (pour telegraf monitoring)
+v1.2:   fond gris - force no cache - no telegraf
 
+v2.0 :  fond vert
+v2.1 :  fond vert avec /basic_status activé (pour telegraf monitoring)
+v2.2:   fond vert  - force no cache - no telegraf
 
 
 
@@ -39,6 +41,8 @@ FRONT-END
  kubectl scale deployment vote-frontend --replicas=2
 
 
+ ATTENTION: le fichier de conf nginx.conf est créé a la volée dans "/entrypoint.sh"
+
  ajout dans /etc/nginx/nginx.conf:
 	server {
 	    listen 80;
@@ -67,15 +71,16 @@ Couleur du background dans "/app/static/default.css"
 
 
 
-Avoid caching issue ??? :
+Avoid caching issue :
+ATTENTION: le fichier de conf nginx.conf est créé a la volée dans "/entrypoint.sh"
 
-dans "/etc/nginx/conf.d/nginx.conf":
+dans "/etc/nginx/conf.d/nginx.conf" et "/etc/nginx/nginx.conf"
 
 server {
     listen 80;
 
     location / {
-        try_files $uri @app;
+        try_files \$uri @app;
     }
 
     location @app {
@@ -83,6 +88,8 @@ server {
         uwsgi_pass unix:///tmp/uwsgi.sock;
 
         # Force browser to reload HTML/dynamic responses every time
+	uwsgi_hide_header Cache-Control;
+        uwsgi_hide_header Pragma
         add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" always;
         add_header Pragma "no-cache" always;
         add_header Expires "0" always;
@@ -90,8 +97,8 @@ server {
         etag off;
     }
 
-    location /static {
-        alias /app/static;
+    location /static/ {
+        alias /app/static/;
     }
 }
 
